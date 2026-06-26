@@ -1,0 +1,94 @@
+import pygame
+import random
+
+pygame.init()
+
+WIDTH, HEIGHT = 400, 700
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("Mobile Car Racing")
+
+clock = pygame.time.Clock()
+
+WHITE = (255,255,255)
+BLACK = (0,0,0)
+GRAY = (70,70,70)
+BLUE = (0,100,255)
+RED = (255,0,0)
+YELLOW = (255,255,0)
+
+car_x = WIDTH//2 - 25
+car_y = HEIGHT - 120
+car_w = 50
+car_h = 90
+car_speed = 8
+
+enemy_x = random.randint(60, 290)
+enemy_y = -100
+enemy_speed = 6
+
+score = 0
+line_y = 0
+running = True
+
+while running:
+    clock.tick(60)
+
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+
+    # Touch control
+    if pygame.mouse.get_pressed()[0]:
+        touch_x, touch_y = pygame.mouse.get_pos()
+
+        if touch_x < WIDTH // 2:
+            car_x -= car_speed
+        else:
+            car_x += car_speed
+
+    # Limits
+    if car_x < 40:
+        car_x = 40
+    if car_x > WIDTH - 90:
+        car_x = WIDTH - 90
+
+    # Enemy move
+    enemy_y += enemy_speed
+
+    if enemy_y > HEIGHT:
+        enemy_y = -100
+        enemy_x = random.randint(60, 290)
+        score += 1
+
+    # Collision
+    player = pygame.Rect(car_x, car_y, car_w, car_h)
+    enemy = pygame.Rect(enemy_x, enemy_y, car_w, car_h)
+
+    if player.colliderect(enemy):
+        running = False
+
+    # Background
+    screen.fill(GRAY)
+
+    # Road line animation
+    line_y += 10
+    if line_y > HEIGHT:
+        line_y = 0
+
+    for i in range(0, HEIGHT, 60):
+        pygame.draw.rect(
+            screen,
+            YELLOW,
+            (WIDTH//2 - 5, i + line_y, 10, 35)
+        )
+
+    # Cars
+    pygame.draw.rect(screen, BLUE,
+                      (car_x, car_y, car_w, car_h))
+
+    pygame.draw.rect(screen, RED,
+                      (enemy_x, enemy_y, car_w, car_h))
+
+    pygame.display.update()
+
+pygame.quit()
